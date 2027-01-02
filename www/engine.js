@@ -90,6 +90,8 @@
   const btnModalMute = document.getElementById("btn-modal-mute");
   const textSpeedSlider = document.getElementById("text-speed-slider");
   const textSpeedLabel = document.getElementById("text-speed-label");
+  const gfxButtons = document.querySelectorAll(".gfx-btn");
+  const gfxQualityDesc = document.getElementById("gfx-quality-desc");
   const bgmPreviewGrid = document.getElementById("bgm-preview-grid");
   const voicePreviewGrid = document.getElementById("voice-preview-grid");
 
@@ -120,6 +122,12 @@
     }
   }
 
+  const GFX_PRESETS = {
+    low: "Performance mode — disables blur, particles, idle motion, and heavy shakes for locked 60 FPS.",
+    medium: "Balanced mode — lighter blur, fewer particles, smooth animations, and crisp glitch FX.",
+    high: "Full blur, floating STEM particles, idle animations, and glitch/shake effects.",
+  };
+
   function saveSettings() {
     try {
       localStorage.setItem(
@@ -128,6 +136,7 @@
           masterVolume: state.masterVolume,
           muted: state.muted,
           textSpeed: state.textSpeed,
+          graphicsQuality: state.graphicsQuality,
         })
       );
     } catch {
@@ -166,6 +175,10 @@
       savedSettings.textSpeed && TEXT_SPEEDS[savedSettings.textSpeed]
         ? savedSettings.textSpeed
         : 3,
+    graphicsQuality:
+      savedSettings.graphicsQuality && GFX_PRESETS[savedSettings.graphicsQuality]
+        ? savedSettings.graphicsQuality
+        : "high",
     lastVoiceTime: 0,
     glitchTimer: null,
     eerieHold: false,
@@ -517,7 +530,15 @@
 
   // ---------- BACKGROUNDS ----------
   function setBackground(filename) {
-    if (!filename || filename === state.currentBgFile) return;
+    if (!filename) return;
+    if (filename === "black" || filename === "__black__") {
+      if (state.currentBgFile === "__black__") return;
+      state.currentBgFile = "__black__";
+      bgA.classList.remove("active");
+      bgB.classList.remove("active");
+      return;
+    }
+    if (filename === state.currentBgFile) return;
     state.currentBgFile = filename;
     const url = assetUrl(PATHS.backgrounds, filename);
     const incoming = state.activeBgLayer === "a" ? bgB : bgA;
@@ -548,7 +569,7 @@
       slotEl.classList.remove("visible", "speaking", "dimmed", "neutral-lit", "enter-pop", "fallen-pose");
       return;
     }
-    const isFallen = /fallen/i.test(filename);
+    const isFallen = /fallen|dead/i.test(filename);
     slotEl.classList.toggle("fallen-pose", isFallen);
     if (prevFile === filename) {
       slotEl.classList.add("visible");
@@ -649,9 +670,11 @@
     dialogueBox.classList.add("glitch-box");
 
     stage.classList.remove("shake-mild", "shake-heavy", "glitch-rgb");
-    void stage.offsetWidth;
-    stage.classList.add(isHeavy ? "shake-heavy" : "shake-mild");
-    if (isHeavy) stage.classList.add("glitch-rgb");
+    if (state.graphicsQuality !== "low") {
+      void stage.offsetWidth;
+      stage.classList.add(isHeavy ? "shake-heavy" : "shake-mild");
+      if (isHeavy) stage.classList.add("glitch-rgb");
+    }
 
     playGlitchBurst(Math.min(0.7, duration / 1350));
 
@@ -724,6 +747,7 @@
       isGlitch: Boolean(scene.glitch),
     };
     dialogueBox.classList.toggle("glitch-box", Boolean(scene.glitch));
+    dialogueBox.classList.toggle("terminal-box", Boolean(scene.terminal));
 
     const speedCfg = TEXT_SPEEDS[state.textSpeed] || TEXT_SPEEDS[3];
     if (speedCfg.delay === 0 && !state.skipMode) {
@@ -1077,7 +1101,7 @@
     toggleSkip(false);
     state.ended = true;
     endTitle.textContent =
-      (meta && meta.title) || "To Be Continued in Part 2: The Chemistry Lab...";
+      (meta && meta.title) || "Chapter 1 Complete — To Be Continued in Chapter 2...";
     endSubtitle.textContent =
       (meta && meta.subtitle) || "Thank you for playing The Quintessential STEM-tuplets!";
     endOverlay.classList.remove("hidden");
@@ -1114,6 +1138,20 @@
     const cfg = TEXT_SPEEDS[state.textSpeed] || TEXT_SPEEDS[3];
     if (textSpeedSlider) textSpeedSlider.value = String(state.textSpeed);
     if (textSpeedLabel) textSpeedLabel.textContent = cfg.label;
+    saveSettings();
+  }
+
+  function syncGraphicsQualityUi() {
+    const q = GFX_PRESETS[state.graphicsQuality] ? state.graphicsQuality : "high";
+    state.graphicsQuality = q;
+    document.body.classList.remove("gfx-low", "gfx-medium", "gfx-high");
+    document.body.classList.add(`gfx-${q}`);
+    gfxButtons.forEach((btn) => {
+      const active = btn.dataset.gfx === q;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    if (gfxQualityDesc) gfxQualityDesc.textContent = GFX_PRESETS[q];
     saveSettings();
   }
 
@@ -1235,6 +1273,17 @@
     });
   }
 
+  gfxButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextGfx = btn.dataset.gfx;
+      if (!GFX_PRESETS[nextGfx]) return;
+      playUiChime(nextGfx === "high" ? 720 : nextGfx === "medium" ? 600 : 480);
+      state.graphicsQuality = nextGfx;
+      syncGraphicsQualityUi();
+    });
+  });
+
   document.getElementById("hud-top").addEventListener("click", (e) => e.stopPropagation());
   document.querySelector(".dialogue-controls").addEventListener("click", (e) => e.stopPropagation());
 
@@ -1297,6 +1346,7 @@
   buildAudioPreviews();
   syncVolumeUi();
   syncTextSpeedUi();
+  syncGraphicsQualityUi();
   syncFullscreenUi();
   playMenuTheme();
 })();

@@ -134,14 +134,20 @@
 
         <!-- Floating STEM symbols & subtle geometric motes -->
         <div class="floating-stem-symbols" aria-hidden="true">
-          <span class="sym s1">√-1</span>
-          <span class="sym s2">π</span>
-          <span class="sym s3">Σ</span>
-          <span class="sym s4">⚛️</span>
-          <span class="sym s5">π</span>
-          <span class="sym s6">Σ</span>
-          <span class="sym s7">√-1</span>
-          <span class="sym s8">⚛️</span>
+          <span class="sym s1 sym-core">√-1</span>
+          <span class="sym s2 sym-core">π</span>
+          <span class="sym s3 sym-core">Σ</span>
+          <span class="sym s4 sym-extra">e<sup>iπ</sup>+1=0</span>
+          <span class="sym s5 sym-extra">π</span>
+          <span class="sym s6 sym-core">e<sup>iπ</sup>+1=0</span>
+          <span class="sym s7 sym-extra">√-1</span>
+          <span class="sym s8 sym-extra">Σ</span>
+          <span class="sym s9 sym-extra">∂/∂x</span>
+          <span class="sym s10 sym-core">∞</span>
+          <span class="mote m1 sym-core"></span>
+          <span class="mote m2 sym-extra"></span>
+          <span class="mote m3 sym-core"></span>
+          <span class="mote m4 sym-extra"></span>
         </div>
 
         <!-- Subtle bottom corner ribbon watermark for title mood -->
@@ -153,8 +159,8 @@
         <aside class="angled-sidebar" aria-label="Main Menu">
           <!-- Crisp SVG angled divider edge with soft pink/cyan trim -->
           <svg class="sidebar-angle-edge" viewBox="0 0 120 1000" preserveAspectRatio="none" aria-hidden="true">
-            <polygon points="0,0 74,0 112,1000 0,1000" fill="rgba(255, 250, 253, 0.94)" />
-            <line x1="74" y1="0" x2="112" y2="1000" stroke="#7dd8f5" stroke-width="5" opacity="0.7" />
+            <polygon points="0,0 74,0 112,1000 0,1000" fill="rgba(255, 250, 253, 0.90)" />
+            <line x1="74" y1="0" x2="112" y2="1000" stroke="#7dd8f5" stroke-width="5" opacity="0.82" />
             <line x1="69" y1="0" x2="107" y2="1000" stroke="#ff8cc2" stroke-width="6" />
             <line x1="61" y1="0" x2="99" y2="1000" stroke="#ffffff" stroke-width="5" />
           </svg>
@@ -272,6 +278,16 @@
               </div>
             </div>
 
+            <div class="setting-row setting-row-gfx">
+              <label id="gfx-quality-label">Graphics Quality</label>
+              <div class="gfx-selector" role="radiogroup" aria-labelledby="gfx-quality-label">
+                <button type="button" class="gfx-btn" data-gfx="low" role="radio" aria-checked="false" title="Performance mode — no blur, particles, or idle animations">Low</button>
+                <button type="button" class="gfx-btn" data-gfx="medium" role="radio" aria-checked="false" title="Balanced effects and reduced particles">Medium</button>
+                <button type="button" class="gfx-btn active" data-gfx="high" role="radio" aria-checked="true" title="Full blur, particles, idle animations, and glitch FX">High</button>
+              </div>
+            </div>
+            <p id="gfx-quality-desc" class="gfx-quality-desc">Full blur, floating STEM particles, idle animations, and glitch/shake effects.</p>
+
             <div class="setting-group">
               <h3>Preview BGM Tracks</h3>
               <div id="bgm-preview-grid" class="bgm-preview-grid"></div>
@@ -319,7 +335,7 @@
                 <span class="credit-role">Backgrounds</span>
                 <span class="credit-val">
                   <strong>NoranekoGames</strong> (<a href="https://noranekogames.itch.io" target="_blank" rel="noopener noreferrer">noranekogames.itch.io</a>),
-                  <strong>Potat0Master</strong>, <strong>Uncle Mugen</strong>, and <strong>LeeThien</strong>
+                  <strong>Potat0Master</strong>, <strong>Uncle Mugen</strong>, <strong>LeeThien</strong>, and <strong>houseofimagistudio</strong> (Library)
                 </span>
               </div>
               <div class="credit-card">
